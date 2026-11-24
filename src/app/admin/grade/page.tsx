@@ -45,6 +45,7 @@ export default async function GradePage() {
     sala: g.sala,
     aoArLivre: g.is_outdoor ?? false,
     cor: g.cor,
+    corTurma: g.cor_turma,
     professor: g.professor_chamado,
     ativa: g.is_active ?? true,
   }));
@@ -149,6 +150,7 @@ export default async function GradePage() {
                   sala={t.sala}
                   aoArLivre={t.aoArLivre}
                   cor={t.cor}
+                  corTurma={t.corTurma}
                   professor={t.professor}
                   matriculados={t.matriculados}
                   capacidade={t.capacidade}

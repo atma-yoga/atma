@@ -269,6 +269,7 @@ export type Database = {
           created_at: string;
           updated_at: string;
           monthly_price: number;
+          color: string | null;
         };
         Insert: {
           id?: string;
@@ -284,6 +285,7 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
           monthly_price?: number;
+          color?: string | null;
         };
         Update: {
           id?: string;
@@ -299,6 +301,7 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
           monthly_price?: number;
+          color?: string | null;
         };
         Relationships: [
           {
@@ -783,6 +786,7 @@ export type Database = {
           professor: string | null;
           professor_chamado: string | null;
           matriculados: number | null;
+          cor_turma: string | null;
         };
         Relationships: [];
       };

@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { Cartao, Etiqueta } from "@/components/ui";
-import { corDoLocal } from "@/lib/ficha";
+import { fundoDaTurma, riscoDaTurma } from "@/lib/ficha";
 
 export const DIAS_CURTOS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 export const DIAS = [
@@ -26,6 +26,8 @@ export type EncontroNaGrade = {
   sala: string | null;
   aoArLivre: boolean;
   cor: string | null;
+  /** Tom da turma. É ele que pinta o bloco; `cor` é o local. */
+  corTurma: string | null;
   professor: string | null;
   ativa: boolean;
 };
@@ -66,7 +68,8 @@ export function GradeSemanal({
                       e.ativa ? "" : "opacity-50"
                     } ${clicavel ? "hover:shadow-[var(--shadow-raised)]" : ""}`}
                     style={{
-                      borderLeft: `3px solid ${corDoLocal(e.cor)}`,
+                      background: fundoDaTurma(e.corTurma),
+                      borderLeft: `3px solid ${riscoDaTurma(e.corTurma)}`,
                     }}
                   >
                     <p className="text-sm tabular-nums">{e.hora}</p>
@@ -113,6 +116,7 @@ export function CartaoDaTurma({
   sala,
   aoArLivre,
   cor,
+  corTurma,
   professor,
   matriculados,
   capacidade,
@@ -126,6 +130,8 @@ export function CartaoDaTurma({
   sala: string | null;
   aoArLivre: boolean;
   cor: string | null;
+  /** Tom da turma. É ele que pinta o bloco; `cor` é o local. */
+  corTurma: string | null;
   professor: string | null;
   matriculados: number;
   capacidade: number;
@@ -139,7 +145,10 @@ export function CartaoDaTurma({
       className={`flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 ${
         ativa ? "" : "opacity-55"
       }`}
-      style={{ borderLeft: `3px solid ${corDoLocal(cor)}` }}
+      style={{
+        background: fundoDaTurma(corTurma),
+        borderLeft: `3px solid ${riscoDaTurma(corTurma)}`,
+      }}
     >
       <span className="min-w-40 flex-1">
         <span className="block text-sm">{nome}</span>

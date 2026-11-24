@@ -5,7 +5,12 @@ import { useActionState, useState } from "react";
 import { DIAS } from "@/components/paineis/grade-semanal";
 import { Botao, Campo, Cartao } from "@/components/ui";
 import type { EstadoTurma } from "@/app/admin/grade/actions";
-import type { Opcao } from "@/lib/ficha";
+import {
+  CORES_DE_TURMA,
+  fundoDaTurma,
+  riscoDaTurma,
+  type Opcao,
+} from "@/lib/ficha";
 
 type Salvar = (anterior: EstadoTurma, form: FormData) => Promise<EstadoTurma>;
 
@@ -19,6 +24,8 @@ export type TurmaEmEdicao = {
   hora: string;
   duracao: number;
   dias: number[];
+  /** Tom do bloco desta turma na grade. */
+  cor: string | null;
 };
 
 const VAZIA: TurmaEmEdicao = {
@@ -31,6 +38,7 @@ const VAZIA: TurmaEmEdicao = {
   hora: "07:00",
   duracao: 60,
   dias: [],
+  cor: null,
 };
 
 const entrada =
@@ -50,6 +58,7 @@ export function FormularioTurma({
   demo?: boolean;
 }) {
   const [dias, setDias] = useState<number[]>(turma.dias);
+  const [cor, setCor] = useState<string | null>(turma.cor);
 
   const [estado, enviar, pendente] = useActionState<EstadoTurma, FormData>(
     salvar ?? (async () => ({ erro: "Ação indisponível." })),
@@ -184,6 +193,45 @@ export function FormularioTurma({
             defaultValue={turma.capacidade}
           />
         </div>
+
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 text-xs uppercase tracking-[0.1em] text-[var(--color-muted)]">
+            Cor na grade
+          </legend>
+          <input type="hidden" name="cor" value={cor ?? ""} />
+          <div className="flex flex-wrap gap-2">
+            {CORES_DE_TURMA.map((c) => (
+              <button
+                key={c.valor}
+                type="button"
+                onClick={() => setCor(cor === c.valor ? null : c.valor)}
+                aria-pressed={cor === c.valor}
+                title={c.rotulo}
+                className={`flex h-9 items-center gap-2 rounded-[var(--radius-md)] border px-3 text-xs transition ${
+                  cor === c.valor
+                    ? "border-[var(--color-foreground)] font-medium"
+                    : "border-[var(--color-border-strong)] text-[var(--color-muted)]"
+                }`}
+                style={
+                  cor === c.valor
+                    ? { background: fundoDaTurma(c.valor) }
+                    : undefined
+                }
+              >
+                <span
+                  aria-hidden
+                  className="size-3.5 rounded-full"
+                  style={{ backgroundColor: riscoDaTurma(c.valor) }}
+                />
+                {c.rotulo}
+              </button>
+            ))}
+          </div>
+          <p className="text-xs text-[var(--color-muted)]">
+            É por ela que se reconhece a turma de relance na grade. Duas turmas
+            podem repetir a cor, mas aí param de se distinguir.
+          </p>
+        </fieldset>
 
         <div className="flex flex-col gap-1.5">
           <Campo

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { getSessao } from "@/lib/auth";
+import { CORES_DE_TURMA } from "@/lib/ficha";
 import { createClient } from "@/lib/supabase/server";
 
 export type EstadoTurma = { erro: string } | { sucesso: string } | undefined;
@@ -40,6 +41,7 @@ export async function salvarTurma(
   const duracao = Number(form.get("duracao") || 60);
   const dias = form.getAll("dias").map((d) => Number(d));
   const mensalidade = Number(form.get("mensalidade") || 0);
+  const cor = String(form.get("cor") ?? "").trim();
 
   if (!nome) return { erro: "Dê um nome à turma." };
   if (!HORA.test(hora)) return { erro: "Horário deve estar no formato HH:MM." };
@@ -58,6 +60,11 @@ export async function salvarTurma(
   if (dias.some((d) => !Number.isInteger(d) || d < 0 || d > 6)) {
     return { erro: "Dia da semana inválido." };
   }
+  // A mesma lista que o banco aceita. Conferir aqui evita que o erro chegue
+  // como mensagem de constraint do Postgres.
+  if (cor && !CORES_DE_TURMA.some((c) => c.valor === cor)) {
+    return { erro: "Cor fora da paleta." };
+  }
 
   const supabase = await createClient();
 
@@ -67,6 +74,7 @@ export async function salvarTurma(
     room_id: sala || null,
     capacity: capacidade,
     monthly_price: mensalidade,
+    color: cor || null,
   };
 
   let turmaId = id;

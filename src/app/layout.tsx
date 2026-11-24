@@ -26,7 +26,10 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pt-BR">
+    // O script abaixo escreve `data-theme` no <html> antes do React hidratar;
+    // sem isto o React acusa a diferença entre o HTML do servidor e o do
+    // navegador a cada carregamento. É a diferença esperada, e só nela.
+    <html lang="pt-BR" suppressHydrationWarning>
       <head>
         {/*
           Aplica o tema escolhido antes da página pintar. Em componente React

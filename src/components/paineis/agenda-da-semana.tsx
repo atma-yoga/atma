@@ -1,6 +1,6 @@
 import { Cartao } from "@/components/ui";
 import type { EncontroNaGrade } from "@/components/paineis/grade-semanal";
-import { corDoLocal } from "@/lib/ficha";
+import { fundoDaTurma, riscoDaTurma } from "@/lib/ficha";
 
 const NOMES = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 const MESES = [
@@ -130,7 +130,8 @@ export function AgendaDaSemana({
                       key={e.meetingId}
                       className={`px-3 py-2.5 ${e.ativa ? "" : "opacity-50"}`}
                       style={{
-                        borderLeft: `3px solid ${corDoLocal(e.cor)}`,
+                        background: fundoDaTurma(e.corTurma),
+                        borderLeft: `3px solid ${riscoDaTurma(e.corTurma)}`,
                       }}
                     >
                       <p className="text-base font-light tabular-nums">

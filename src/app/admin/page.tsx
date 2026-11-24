@@ -116,6 +116,7 @@ export default async function AdminPage() {
     sala: g.sala,
     aoArLivre: g.is_outdoor ?? false,
     cor: g.cor,
+    corTurma: g.cor_turma,
     professor: g.professor_chamado,
     ativa: g.is_active ?? true,
   }));

@@ -322,6 +322,7 @@ export default async function TurmaPage({
               hora,
               duracao,
               dias,
+              cor: turma.color,
             }}
             salas={(salas ?? []).map((s) => ({ valor: s.id, rotulo: s.name }))}
             professores={(professores ?? []).map((p) => ({

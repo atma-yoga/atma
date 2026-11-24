@@ -194,3 +194,54 @@ export async function buscarCep(cep: string): Promise<EnderecoDoCep | null> {
     return null;
   }
 }
+
+/* --- cor da turma ------------------------------------------------------ */
+
+/**
+ * A cor é da TURMA, não do local.
+ *
+ * Quando vinha do local, quatro das cinco turmas do estúdio ficavam com a
+ * mesma cor — porque quase toda aula é no Estúdio — e a grade virava uma
+ * coluna de blocos iguais. Cada turma escolhe a sua, e ela aparece no fundo
+ * do bloco inteiro, não só num filete.
+ */
+export const CORES_DE_TURMA: Opcao[] = [
+  { valor: "verde", rotulo: "Verde" },
+  { valor: "azul", rotulo: "Azul" },
+  { valor: "mel", rotulo: "Mel" },
+  { valor: "terracota", rotulo: "Terracota" },
+  { valor: "palha", rotulo: "Palha" },
+];
+
+const FUNDO_DA_TURMA: Record<string, string> = {
+  verde: "var(--color-turma-verde)",
+  azul: "var(--color-turma-azul)",
+  mel: "var(--color-turma-mel)",
+  terracota: "var(--color-turma-terracota)",
+  palha: "var(--color-turma-palha)",
+};
+
+const RISCO_DA_TURMA: Record<string, string> = {
+  verde: "var(--color-verde)",
+  azul: "var(--color-azul)",
+  mel: "var(--color-mel)",
+  terracota: "var(--color-terracota)",
+  palha: "var(--color-mel)",
+};
+
+/**
+ * O fundo do bloco. Turma sem cor fica com o cartão normal — melhor nenhum
+ * tom do que um tom que finge ser escolha de alguém.
+ */
+export const fundoDaTurma = (nome: string | null | undefined) =>
+  FUNDO_DA_TURMA[nome ?? ""] ?? undefined;
+
+/**
+ * A listra lateral, na cor cheia.
+ *
+ * É ela que separa mel de palha: como fundo os dois são creme e ficam a
+ * ΔE 5 um do outro, no limite do perceptível. Puros, se distinguem de
+ * longe. Palha empresta o mel, que é a sua versão saturada.
+ */
+export const riscoDaTurma = (nome: string | null | undefined) =>
+  RISCO_DA_TURMA[nome ?? ""] ?? "var(--color-border-strong)";
