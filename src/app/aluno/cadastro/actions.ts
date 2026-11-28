@@ -109,3 +109,45 @@ export async function trocarSenha(
 
   return { sucesso: "Senha trocada." };
 }
+
+/**
+ * A pessoa responde sobre o uso da própria imagem.
+ *
+ * Quem se cadastrou antes de a pergunta existir nunca a viu, e o estúdio
+ * fotografa as aulas — então ela aparece aqui, na ficha, até ser respondida.
+ *
+ * As duas respostas valem: "não" registrado é mais útil que silêncio, porque
+ * a professora precisa saber antes de apontar a câmera. E quem autorizou
+ * pode mudar de ideia depois, no mesmo lugar.
+ */
+export async function responderUsoDeImagem(
+  _anterior: EstadoMeuCadastro,
+  form: FormData,
+): Promise<EstadoMeuCadastro> {
+  const sessao = await getSessao();
+  if (!sessao) return { erro: "Sessão expirada. Entre de novo." };
+
+  const resposta = String(form.get("resposta") ?? "");
+  if (resposta !== "sim" && resposta !== "nao") {
+    return { erro: "Resposta inválida." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("profiles")
+    .update({
+      image_consent: resposta === "sim",
+      image_consent_at: new Date().toISOString(),
+    })
+    .eq("id", sessao.userId);
+
+  if (error) return { erro: `Não foi possível salvar: ${error.message}` };
+
+  revalidatePath("/aluno/cadastro");
+  return {
+    sucesso:
+      resposta === "sim"
+        ? "Obrigado! Autorização registrada."
+        : "Registrado: sua imagem não será usada.",
+  };
+}

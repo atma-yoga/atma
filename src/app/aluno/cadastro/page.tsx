@@ -34,6 +34,8 @@ export default async function MeuCadastroPage() {
     condicoes: perfil.health_conditions ?? [],
     observacoes: perfil.health_notes ?? "",
     senhaPadrao: perfil.must_change_password ?? false,
+    usoDeImagem: perfil.image_consent,
+    usoDeImagemEm: perfil.image_consent_at,
   };
 
   return (
@@ -47,6 +49,7 @@ export default async function MeuCadastroPage() {
         dados={dados}
         salvar={(await import("./actions")).salvarMeusDados}
         trocar={(await import("./actions")).trocarSenha}
+        responderImagem={(await import("./actions")).responderUsoDeImagem}
       />
     </Shell>
   );

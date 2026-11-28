@@ -39,16 +39,21 @@ export type MeusDados = {
   condicoes: string[];
   observacoes: string;
   senhaPadrao: boolean;
+  /** Nulo = nunca respondeu. É quem se cadastrou antes da pergunta existir. */
+  usoDeImagem: boolean | null;
+  usoDeImagemEm: string | null;
 };
 
 export function MeuCadastro({
   dados,
   salvar,
   trocar,
+  responderImagem,
 }: {
   dados: MeusDados;
   salvar: Acao;
   trocar: Acao;
+  responderImagem: Acao;
 }) {
   const [cep, setCep] = useState(formatarCep(dados.endereco.cep ?? ""));
   const [erroCep, setErroCep] = useState<string | null>(null);
@@ -62,6 +67,13 @@ export function MeuCadastro({
     EstadoMeuCadastro,
     FormData
   >(trocar, undefined);
+
+  const [estadoImagem, responder, respondendo] = useActionState<
+    EstadoMeuCadastro,
+    FormData
+  >(responderImagem, undefined);
+
+  const jaRespondeu = dados.usoDeImagem !== null;
 
   async function completarPeloCep(valor: string) {
     if (soDigitos(valor).length !== 8) return;
@@ -99,6 +111,52 @@ export function MeuCadastro({
           <p className="mt-1 text-xs text-[var(--color-muted)]">
             Troque abaixo por uma que só você saiba.
           </p>
+        </Cartao>
+      ) : null}
+
+      {/* Quem entrou antes de a pergunta existir não a viu. Fica no alto, e
+          some assim que a pessoa responde — de qualquer um dos dois jeitos. */}
+      {!jaRespondeu ? (
+        <Cartao
+          className="mb-8 p-6"
+          style={{ borderLeft: "3px solid var(--color-azul)" }}
+        >
+          <h2 className="text-base font-light">Falta uma resposta sua</h2>
+          <p className="mt-2 text-sm">
+            O estúdio fotografa e filma as aulas, e às vezes publica nas redes.
+            Podemos usar a sua imagem?
+          </p>
+          <p className="mt-1 text-xs text-[var(--color-muted)]">
+            Sem fim comercial fora da divulgação do próprio estúdio. Você pode
+            mudar de ideia quando quiser, aqui mesmo ou falando com a
+            professora.
+          </p>
+
+          <span className="mt-4 flex flex-wrap items-center gap-2">
+            <form action={responder}>
+              <input type="hidden" name="resposta" value="sim" />
+              <Botao type="submit" disabled={respondendo}>
+                Autorizo
+              </Botao>
+            </form>
+
+            <form action={responder}>
+              <input type="hidden" name="resposta" value="nao" />
+              <button
+                type="submit"
+                disabled={respondendo}
+                className="h-10 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-4 text-sm text-[var(--color-muted)] transition hover:text-[var(--color-foreground)]"
+              >
+                Prefiro não autorizar
+              </button>
+            </form>
+          </span>
+
+          {estadoImagem && "erro" in estadoImagem ? (
+            <p role="alert" className="mt-3 text-sm text-[var(--color-danger)]">
+              {estadoImagem.erro}
+            </p>
+          ) : null}
         </Cartao>
       ) : null}
 
@@ -242,6 +300,42 @@ export function MeuCadastro({
           </form>
         </Cartao>
       </section>
+
+      {jaRespondeu ? (
+        <section className="mb-12">
+          <TituloSecao>Uso de imagem</TituloSecao>
+          <Cartao className="flex flex-wrap items-center gap-x-4 gap-y-3 p-6">
+            <span className="min-w-48 flex-1 text-sm">
+              {dados.usoDeImagem
+                ? "Você autoriza o uso da sua imagem."
+                : "Você não autoriza o uso da sua imagem."}
+              {estadoImagem && "sucesso" in estadoImagem ? (
+                <span
+                  role="status"
+                  className="block text-xs text-[var(--color-success)]"
+                >
+                  {estadoImagem.sucesso}
+                </span>
+              ) : null}
+            </span>
+
+            <form action={responder}>
+              <input
+                type="hidden"
+                name="resposta"
+                value={dados.usoDeImagem ? "nao" : "sim"}
+              />
+              <button
+                type="submit"
+                disabled={respondendo}
+                className="h-9 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-4 text-xs transition hover:text-[var(--color-foreground)]"
+              >
+                {dados.usoDeImagem ? "Retirar autorização" : "Passar a autorizar"}
+              </button>
+            </form>
+          </Cartao>
+        </section>
+      ) : null}
 
       <section>
         <TituloSecao>Sua senha</TituloSecao>
