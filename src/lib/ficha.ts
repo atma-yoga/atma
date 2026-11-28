@@ -12,19 +12,43 @@ export type Opcao = { valor: string; rotulo: string; nota?: string };
 
 /** Condições que mudam o que se pode propor numa aula. */
 export const CONDICOES_DE_SAUDE: Opcao[] = [
+  {
+    valor: "coluna",
+    rotulo: "Problemas na coluna",
+    nota: "hérnia de disco, escoliose e afins",
+  },
+  { valor: "joelho", rotulo: "Dor ou lesão nos joelhos" },
+  { valor: "ombro", rotulo: "Dor ou lesão nos ombros" },
+  { valor: "punho", rotulo: "Dor ou lesão nos punhos ou mãos" },
+  { valor: "quadril", rotulo: "Dor ou lesão nos quadris" },
+  { valor: "tornozelo", rotulo: "Dor ou lesão nos tornozelos ou pés" },
   { valor: "hipertensao", rotulo: "Hipertensão" },
-  { valor: "diabetes", rotulo: "Diabetes" },
-  { valor: "reumatismo", rotulo: "Reumatismo ou artrite" },
-  { valor: "coluna", rotulo: "Problema de coluna" },
-  { valor: "joelho", rotulo: "Lesão no joelho" },
-  { valor: "ombro", rotulo: "Lesão no ombro" },
+  { valor: "hipotensao", rotulo: "Hipotensão" },
+  { valor: "cardiaco", rotulo: "Problemas cardíacos" },
+  { valor: "respiratorio", rotulo: "Asma" },
   { valor: "labirintite", rotulo: "Labirintite ou vertigem" },
-  { valor: "cardiaco", rotulo: "Problema cardíaco" },
-  { valor: "respiratorio", rotulo: "Asma ou respiratório" },
-  { valor: "gravidez", rotulo: "Gestante" },
-  { valor: "cirurgia_recente", rotulo: "Cirurgia recente" },
+  { valor: "gravidez", rotulo: "Gestante ou pós-parto" },
+  {
+    valor: "cirurgia_recente",
+    rotulo: "Cirurgias recentes ou com limitações residuais",
+  },
+  { valor: "nenhuma", rotulo: "Nenhuma das condições acima" },
 ];
 
+/** A opção que, marcada, desmarca as outras. */
+export const CONDICAO_NENHUMA = "nenhuma";
+
+/**
+ * Rótulos que saíram da lista.
+ *
+ * Diabetes e reumatismo deixaram de ser perguntados em 28/11/2026, mas quem
+ * marcou antes continua marcado — e a ficha precisa escrever o nome da
+ * condição, não o apelido dela no banco.
+ */
+const CONDICOES_ANTIGAS: Opcao[] = [
+  { valor: "diabetes", rotulo: "Diabetes" },
+  { valor: "reumatismo", rotulo: "Reumatismo ou artrite" },
+];
 /** Técnicas em que um professor pode ter formação. */
 export const TECNICAS: Opcao[] = [
   { valor: "hatha", rotulo: "Hatha" },
@@ -41,7 +65,7 @@ export const TECNICAS: Opcao[] = [
 const rotulos = (lista: Opcao[]) =>
   new Map(lista.map((o) => [o.valor, o.rotulo]));
 
-const ROTULO_SAUDE = rotulos(CONDICOES_DE_SAUDE);
+const ROTULO_SAUDE = rotulos([...CONDICOES_DE_SAUDE, ...CONDICOES_ANTIGAS]);
 const ROTULO_TECNICA = rotulos(TECNICAS);
 
 export const nomeDaCondicao = (v: string) => ROTULO_SAUDE.get(v) ?? v;

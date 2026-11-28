@@ -150,3 +150,29 @@ export async function definirValor(form: FormData): Promise<void> {
 
   revalidatePath(`/admin/alunos/${aluno}`);
 }
+
+/**
+ * Registra ou retira a autorização de uso de imagem.
+ *
+ * Quem se cadastrou pelo link autorizou ali, para concluir. Isto aqui existe
+ * para o resto: quem foi cadastrado pela recepção, e quem mudou de ideia —
+ * autorização que não se pode retirar não é autorização.
+ */
+export async function definirUsoDeImagem(form: FormData): Promise<void> {
+  if (!(await ehAdmin())) return;
+
+  const aluno = String(form.get("aluno") ?? "");
+  const autoriza = form.get("autoriza") === "sim";
+  if (!aluno) return;
+
+  const admin = createAdminClient();
+  await admin
+    .from("profiles")
+    .update({
+      image_consent: autoriza,
+      image_consent_at: new Date().toISOString(),
+    })
+    .eq("id", aluno);
+
+  revalidatePath(`/admin/alunos/${aluno}`);
+}

@@ -12,7 +12,11 @@ import { Cartao, Etiqueta, Numero, TituloSecao, Vazio, brl } from "@/components/
 import { getSessao } from "@/lib/auth";
 import { corDoLocal } from "@/lib/ficha";
 import { createClient } from "@/lib/supabase/server";
-import { definirValor, salvarFicha } from "./actions";
+import {
+  definirUsoDeImagem,
+  definirValor,
+  salvarFicha,
+} from "./actions";
 import { resetarSenha } from "@/app/admin/pessoas/actions";
 
 export const metadata = { title: "Ficha do aluno" };
@@ -43,6 +47,12 @@ export default async function FichaPage({
     .maybeSingle();
 
   if (!aluno) notFound();
+
+  const { data: consentimento } = await supabase
+    .from("profiles")
+    .select("image_consent, image_consent_at")
+    .eq("id", id)
+    .maybeSingle();
 
   // A mensalidade mora na ficha do aluno, não na matrícula.
   const { data: dadosDoAluno } = await supabase
@@ -221,6 +231,45 @@ export default async function FichaPage({
                         dadosDoAluno?.due_day ?? 5
                       }`}
                 </span>
+              </form>
+            </Cartao>
+
+            <TituloSecao>Uso de imagem</TituloSecao>
+
+            <Cartao className="mb-10 flex flex-wrap items-center gap-x-4 gap-y-2 p-5">
+              <span className="min-w-48 flex-1 text-sm">
+                {consentimento?.image_consent === true
+                  ? "Autorizou o uso da imagem"
+                  : consentimento?.image_consent === false
+                    ? "Não autoriza o uso da imagem"
+                    : "Ainda não respondeu"}
+                {consentimento?.image_consent_at ? (
+                  <span className="block text-xs text-[var(--color-muted)]">
+                    em{" "}
+                    {new Date(
+                      consentimento.image_consent_at,
+                    ).toLocaleDateString("pt-BR", {
+                      timeZone: "America/Sao_Paulo",
+                    })}
+                  </span>
+                ) : null}
+              </span>
+
+              <form action={definirUsoDeImagem}>
+                <input type="hidden" name="aluno" value={id} />
+                <input
+                  type="hidden"
+                  name="autoriza"
+                  value={consentimento?.image_consent === true ? "nao" : "sim"}
+                />
+                <button
+                  type="submit"
+                  className="h-9 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-4 text-xs transition hover:bg-[var(--color-surface-sunken)]"
+                >
+                  {consentimento?.image_consent === true
+                    ? "Retirar autorização"
+                    : "Registrar autorização"}
+                </button>
               </form>
             </Cartao>
 

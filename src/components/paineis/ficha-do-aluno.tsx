@@ -6,6 +6,7 @@ import { Caixas } from "@/components/paineis/caixas";
 import { AreaDeTexto, Botao, Campo, Cartao, Divisao } from "@/components/ui";
 import type { EstadoFicha } from "@/app/admin/alunos/[id]/actions";
 import {
+  CONDICAO_NENHUMA,
   CONDICOES_DE_SAUDE,
   GENEROS,
   buscarCep,
@@ -240,6 +241,7 @@ export function FichaDoAluno({
           <Caixas
             name="saude"
             opcoes={CONDICOES_DE_SAUDE}
+            exclusiva={CONDICAO_NENHUMA}
             marcados={ficha.condicoes}
             colunas={2}
           />

@@ -13,6 +13,7 @@ import {
 } from "@/components/ui";
 import type { EstadoMeuCadastro } from "@/app/aluno/cadastro/actions";
 import {
+  CONDICAO_NENHUMA,
   CONDICOES_DE_SAUDE,
   buscarCep,
   formatarCep,
@@ -209,6 +210,7 @@ export function MeuCadastro({
               <Caixas
                 name="saude"
                 opcoes={CONDICOES_DE_SAUDE}
+            exclusiva={CONDICAO_NENHUMA}
                 marcados={dados.condicoes}
                 colunas={2}
               />

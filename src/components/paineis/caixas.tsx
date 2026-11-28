@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import type { Opcao } from "@/lib/ficha";
 
 /**
@@ -11,12 +13,30 @@ export function Caixas({
   opcoes,
   marcados = [],
   colunas = 2,
+  exclusiva,
 }: {
   name: string;
   opcoes: Opcao[];
   marcados?: string[];
   colunas?: 1 | 2 | 3;
+  /**
+   * Opção que não convive com as outras — "nenhuma das condições acima".
+   * Marcá-la limpa o resto, e marcar qualquer outra a limpa. Sem isso a
+   * ficha chega dizendo "nenhuma condição" ao lado de três condições, e o
+   * professor não sabe em qual acreditar.
+   */
+  exclusiva?: string;
 }) {
+  const [escolhidas, setEscolhidas] = useState<string[]>(marcados);
+
+  function alternar(valor: string, marcado: boolean) {
+    setEscolhidas((atual) => {
+      if (!marcado) return atual.filter((v) => v !== valor);
+      if (valor === exclusiva) return [valor];
+      return [...atual.filter((v) => v !== exclusiva), valor];
+    });
+  }
+
   const grade =
     colunas === 3
       ? "sm:grid-cols-3"
@@ -35,7 +55,8 @@ export function Caixas({
             type="checkbox"
             name={name}
             value={o.valor}
-            defaultChecked={marcados.includes(o.valor)}
+            checked={escolhidas.includes(o.valor)}
+            onChange={(e) => alternar(o.valor, e.target.checked)}
             className="mt-0.5 size-4 shrink-0 accent-[var(--color-verde)]"
           />
           <span>

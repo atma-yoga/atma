@@ -6,6 +6,7 @@ import { Caixas } from "@/components/paineis/caixas";
 import { AreaDeTexto, Botao, Campo, Cartao, Divisao } from "@/components/ui";
 import type { EstadoConvite } from "@/app/convite/[token]/actions";
 import {
+  CONDICAO_NENHUMA,
   CONDICOES_DE_SAUDE,
   GENEROS,
   TECNICAS,
@@ -220,7 +221,8 @@ export function FormularioConvite({
         <Divisao>Saúde</Divisao>
 
         <div className={LINHA}>
-          <Caixas name="saude" opcoes={CONDICOES_DE_SAUDE} colunas={2} />
+          <Caixas name="saude" opcoes={CONDICOES_DE_SAUDE}
+            exclusiva={CONDICAO_NENHUMA} colunas={2} />
         </div>
 
         <AreaDeTexto
@@ -251,6 +253,31 @@ export function FormularioConvite({
           minLength={6}
           autoComplete="new-password"
         />
+
+        <Divisao>Uso de imagem</Divisao>
+
+        {/* Exigido para concluir, a pedido do estúdio. O servidor confere de
+            novo: caixa marcada no navegador não é prova de nada. */}
+        <label
+          className={`flex cursor-pointer items-start gap-2.5 text-sm ${LINHA}`}
+        >
+          <input
+            type="checkbox"
+            name="uso_de_imagem"
+            value="sim"
+            required
+            className="mt-0.5 size-4 shrink-0 accent-[var(--color-verde)]"
+          />
+          <span>
+            Autorizo o ATMA a usar minha imagem em fotos e vídeos das aulas,
+            inclusive em redes sociais e materiais de divulgação do estúdio.
+            <span className="mt-1 block text-xs text-[var(--color-muted)]">
+              Sem fim comercial fora da divulgação do próprio estúdio. Você
+              pode retirar esta autorização quando quiser, falando com a
+              recepção.
+            </span>
+          </span>
+        </label>
 
         {estado?.erro ? (
           <p role="alert" className={`text-sm text-[var(--color-danger)] ${LINHA}`}>

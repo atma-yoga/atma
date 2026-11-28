@@ -6,6 +6,7 @@ import { Caixas } from "@/components/paineis/caixas";
 import { AreaDeTexto, Botao, Campo, Cartao, Divisao } from "@/components/ui";
 import type { EstadoCadastro } from "@/app/admin/pessoas/actions";
 import {
+  CONDICAO_NENHUMA,
   CONDICOES_DE_SAUDE,
   GENEROS,
   SENHA_PADRAO,
@@ -273,7 +274,8 @@ export function FormularioPessoa({
         <Divisao>Saúde</Divisao>
 
         <div className={LINHA}>
-          <Caixas name="saude" opcoes={CONDICOES_DE_SAUDE} colunas={2} />
+          <Caixas name="saude" opcoes={CONDICOES_DE_SAUDE}
+            exclusiva={CONDICAO_NENHUMA} colunas={2} />
         </div>
 
         <AreaDeTexto

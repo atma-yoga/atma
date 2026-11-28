@@ -477,6 +477,8 @@ export type Database = {
           social_name: string | null;
           health_conditions: string[];
           gender: string | null;
+          image_consent: boolean | null;
+          image_consent_at: string | null;
         };
         Insert: {
           id: string;
@@ -496,6 +498,8 @@ export type Database = {
           social_name?: string | null;
           health_conditions?: string[];
           gender?: string | null;
+          image_consent?: boolean | null;
+          image_consent_at?: string | null;
         };
         Update: {
           id?: string;
@@ -515,6 +519,8 @@ export type Database = {
           social_name?: string | null;
           health_conditions?: string[];
           gender?: string | null;
+          image_consent?: boolean | null;
+          image_consent_at?: string | null;
         };
         Relationships: [];
       };

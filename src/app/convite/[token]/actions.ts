@@ -72,6 +72,16 @@ export async function cadastrarPeloConvite(
     return { erro: "A senha precisa de ao menos 6 caracteres." };
   }
   if (senha !== confirmacao) return { erro: "As senhas não conferem." };
+  // O estúdio pede a autorização de imagem para concluir o cadastro. Conferir
+  // aqui também, e não só pelo `required` da caixa: quem envia o formulário
+  // por fora do navegador passaria direto.
+  if (form.get("uso_de_imagem") !== "sim") {
+    return {
+      erro:
+        "Para concluir, é preciso autorizar o uso de imagem. " +
+        "Se preferir não autorizar, fale com a recepção do estúdio.",
+    };
+  }
 
   const admin = createAdminClient();
 
@@ -133,6 +143,8 @@ export async function cadastrarPeloConvite(
         address: montarEndereco(form),
         health_conditions: marcados(form, "saude"),
         health_notes: observacoes || null,
+        image_consent: true,
+        image_consent_at: new Date().toISOString(),
       })
       .eq("id", data.user.id);
 
