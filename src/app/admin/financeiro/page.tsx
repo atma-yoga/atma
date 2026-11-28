@@ -8,6 +8,7 @@ import { Botao, Numero } from "@/components/ui";
 import { getSessao } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import {
+  corrigirValor,
   estornar,
   gerarMensalidades,
   marcarAvisado,
@@ -60,7 +61,7 @@ export default async function FinanceiroPage({
     alunoId: l.student_id ?? "",
     aluno: l.aluno ?? "sem nome",
     telefone: l.phone,
-    turma: l.turma,
+    turma: l.turmas,
     valor: Number(l.amount ?? 0),
     proporcao: l.proportion === null ? null : Number(l.proportion),
     mesReferencia: l.reference_month ?? `${mes}-01`,
@@ -92,7 +93,7 @@ export default async function FinanceiroPage({
         <div>
           <h1 className="text-2xl font-light">Financeiro</h1>
           <p className="mt-1 text-sm text-[var(--color-muted)]">
-            Mensalidades das turmas, com vencimento no dia 5.
+            Uma mensalidade por aluno, com vencimento no dia 5.
           </p>
         </div>
 
@@ -167,6 +168,7 @@ export default async function FinanceiroPage({
         receber={receber}
         estornar={estornar}
         avisar={marcarAvisado}
+        corrigir={corrigirValor}
       />
     </Shell>
   );

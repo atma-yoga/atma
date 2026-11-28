@@ -44,12 +44,25 @@ export default async function FichaPage({
 
   if (!aluno) notFound();
 
+  // A mensalidade mora na ficha do aluno, não na matrícula.
+  const { data: dadosDoAluno } = await supabase
+    .from("students")
+    .select("monthly_price")
+    .eq("profile_id", id)
+    .maybeSingle();
+
+  const mensalidade =
+    dadosDoAluno?.monthly_price === null ||
+    dadosDoAluno?.monthly_price === undefined
+      ? null
+      : Number(dadosDoAluno.monthly_price);
+
   const [{ data: matriculas }, { data: cobrancas }, { data: frequencia }] =
     await Promise.all([
       supabase
         .from("class_enrollments")
         .select(
-          "id, custom_price, enrolled_at, is_active, classes(id, name, monthly_price, rooms(name, color), class_meetings(weekday, start_time))",
+          "id, enrolled_at, is_active, classes(id, name, rooms(name, color), class_meetings(weekday, start_time))",
         )
         .eq("student_id", id)
         .eq("is_active", true),
@@ -149,79 +162,78 @@ export default async function FichaPage({
       <div className="grid gap-10 xl:grid-cols-[1fr_28rem] xl:items-start">
         <div>
           <section className="mb-10">
-            <TituloSecao>Turmas e mensalidade</TituloSecao>
+            <TituloSecao>Mensalidade</TituloSecao>
+
+            {/* O valor é da pessoa. Antes havia um campo por matrícula, e
+                quem fazia duas turmas tinha dois valores para manter em pé —
+                e recebia duas cobranças. */}
+            <Cartao className="mb-10 p-5">
+              <form
+                action={definirValor}
+                className="flex flex-wrap items-end gap-3"
+              >
+                <input type="hidden" name="aluno" value={id} />
+
+                <label className="flex flex-col gap-1">
+                  <span className="text-xs uppercase tracking-[0.1em] text-[var(--color-muted)]">
+                    Valor por mês
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <span className="text-sm text-[var(--color-muted)]">R$</span>
+                    <input
+                      name="valor"
+                      type="number"
+                      step="0.01"
+                      min={0}
+                      defaultValue={mensalidade ?? ""}
+                      placeholder="220,00"
+                      className="h-9 w-28 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-2 text-sm tabular-nums"
+                    />
+                  </span>
+                </label>
+
+                <button
+                  type="submit"
+                  className="h-9 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-4 text-xs transition hover:bg-[var(--color-surface-sunken)]"
+                >
+                  Salvar
+                </button>
+
+                <span className="text-xs text-[var(--color-muted)]">
+                  {mensalidade === null
+                    ? "ainda não definido — este aluno não está sendo cobrado"
+                    : "cobrado uma vez por mês, com vencimento no dia 5"}
+                </span>
+              </form>
+            </Cartao>
+
+            <TituloSecao>Turmas</TituloSecao>
 
             {matriculas?.length ? (
               <div className="flex flex-col gap-2">
                 {matriculas.map((m) => {
                   const turma = m.classes;
-                  const padrao = Number(turma?.monthly_price ?? 0);
-                  const combinado =
-                    m.custom_price === null ? null : Number(m.custom_price);
 
                   return (
                     <Cartao
                       key={m.id}
-                      className="px-5 py-4"
+                      className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-4"
                       style={{
                         borderLeft: `3px solid ${corDoLocal(turma?.rooms?.color)}`,
                       }}
                     >
-                      <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1">
-                        <Link
-                          href={`/admin/grade/${turma?.id}`}
-                          className="min-w-36 flex-1 text-sm underline-offset-4 hover:underline"
-                        >
-                          {turma?.name}
-                        </Link>
-                        <span className="text-xs text-[var(--color-muted)]">
-                          {(turma?.class_meetings ?? [])
-                            .map((d) => DIAS_CURTOS[d.weekday])
-                            .join(", ")}{" "}
-                          · {String(turma?.class_meetings?.[0]?.start_time ?? "").slice(0, 5)}
-                        </span>
-                      </div>
-
-                      <form
-                        action={definirValor}
-                        className="flex flex-wrap items-end gap-3"
+                      <Link
+                        href={`/admin/grade/${turma?.id}`}
+                        className="min-w-36 flex-1 text-sm underline-offset-4 hover:underline"
                       >
-                        <input type="hidden" name="matricula" value={m.id} />
-                        <input type="hidden" name="aluno" value={id} />
-
-                        <label className="flex flex-col gap-1">
-                          <span className="text-xs uppercase tracking-[0.1em] text-[var(--color-muted)]">
-                            Mensalidade deste aluno
-                          </span>
-                          <span className="flex items-center gap-2">
-                            <span className="text-sm text-[var(--color-muted)]">
-                              R$
-                            </span>
-                            <input
-                              name="valor"
-                              type="number"
-                              step="0.01"
-                              min={0}
-                              defaultValue={combinado ?? ""}
-                              placeholder={padrao.toFixed(2)}
-                              className="h-9 w-28 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-2 text-sm tabular-nums"
-                            />
-                          </span>
-                        </label>
-
-                        <button
-                          type="submit"
-                          className="h-9 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-4 text-xs transition hover:bg-[var(--color-surface-sunken)]"
-                        >
-                          Salvar valor
-                        </button>
-
-                        <span className="text-xs text-[var(--color-muted)]">
-                          {combinado === null
-                            ? `usando o preço da turma, ${brl(padrao)}`
-                            : `combinado · a turma cobra ${brl(padrao)}`}
-                        </span>
-                      </form>
+                        {turma?.name}
+                      </Link>
+                      <span className="text-xs text-[var(--color-muted)]">
+                        {(turma?.class_meetings ?? [])
+                          .map((d) => DIAS_CURTOS[d.weekday])
+                          .join(", ")}{" "}
+                        · {String(turma?.class_meetings?.[0]?.start_time ?? "").slice(0, 5)}
+                      </span>
                     </Cartao>
                   );
                 })}
@@ -239,10 +251,6 @@ export default async function FichaPage({
               </Vazio>
             )}
 
-            <p className="mt-3 text-xs text-[var(--color-muted)]">
-              Deixe em branco para voltar ao preço da turma. O valor combinado
-              vale para as próximas cobranças — as já emitidas não mudam.
-            </p>
           </section>
 
           <section>
@@ -256,9 +264,11 @@ export default async function FichaPage({
                   >
                     <span className="min-w-32 flex-1 text-sm">
                       {c.reference_month ? mesCurto(c.reference_month) : "—"}
-                      <span className="ml-2 text-xs text-[var(--color-muted)]">
-                        {c.turma}
-                      </span>
+                      {c.proportion !== null && Number(c.proportion) < 1 ? (
+                        <span className="ml-2 text-xs text-[var(--color-muted)]">
+                          entrada no meio do mês
+                        </span>
+                      ) : null}
                     </span>
 
                     {c.proportion !== null && Number(c.proportion) < 1 ? (

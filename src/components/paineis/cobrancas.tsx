@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 
 import { Cartao, Etiqueta, TituloSecao, Vazio, brl } from "@/components/ui";
 import { estaVencida, type Cobranca } from "@/lib/cobranca";
@@ -19,12 +20,81 @@ const data = (iso: string) =>
     month: "2-digit",
   });
 
+/**
+ * O valor da cobrança, que a administração pode corrigir.
+ *
+ * A mensalidade do aluno é a regra; aqui mora a exceção do mês — desconto
+ * combinado, troca de frequência no meio do caminho, aula perdida por
+ * viagem. Mexer aqui não altera o que a pessoa paga todo mês.
+ *
+ * Só em cobrança aberta: o mês já recebido fica como foi.
+ */
+function ValorEditavel({
+  c,
+  corrigir,
+  demo,
+}: {
+  c: Cobranca;
+  corrigir?: (form: FormData) => void | Promise<void>;
+  demo?: boolean;
+}) {
+  const [editando, setEditando] = useState(false);
+
+  if (!editando) {
+    return (
+      <button
+        type="button"
+        onClick={() => setEditando(true)}
+        disabled={demo || !corrigir}
+        title="corrigir o valor desta cobrança"
+        className="block text-sm tabular-nums underline decoration-dotted underline-offset-4 disabled:no-underline"
+      >
+        {brl(c.valor)}
+      </button>
+    );
+  }
+
+  return (
+    <form
+      action={demo ? undefined : corrigir}
+      onSubmit={() => setEditando(false)}
+      className="flex items-center gap-1"
+    >
+      <input type="hidden" name="id" value={c.id} />
+      <span className="text-xs text-[var(--color-muted)]">R$</span>
+      <input
+        name="valor"
+        type="number"
+        step="0.01"
+        min={0}
+        defaultValue={c.valor}
+        autoFocus
+        className="h-8 w-24 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-2 text-sm tabular-nums"
+      />
+      <button
+        type="submit"
+        className="h-8 rounded-[var(--radius-md)] bg-[var(--color-marrom)] px-2 text-xs text-[var(--color-on-marrom)]"
+      >
+        ok
+      </button>
+      <button
+        type="button"
+        onClick={() => setEditando(false)}
+        className="px-1 text-xs text-[var(--color-muted)] underline underline-offset-4"
+      >
+        cancelar
+      </button>
+    </form>
+  );
+}
+
 function Linha({
   c,
   hoje,
   receber,
   estornar,
   avisar,
+  corrigir,
   demo,
 }: {
   c: Cobranca;
@@ -32,6 +102,7 @@ function Linha({
   receber?: (form: FormData) => void | Promise<void>;
   estornar?: (form: FormData) => void | Promise<void>;
   avisar?: (form: FormData) => void | Promise<void>;
+  corrigir?: (form: FormData) => void | Promise<void>;
   demo?: boolean;
 }) {
   const vencida = estaVencida(c, hoje);
@@ -72,7 +143,11 @@ function Linha({
       </span>
 
       <span className="text-right">
-        <span className="block text-sm tabular-nums">{brl(c.valor)}</span>
+        {paga ? (
+          <span className="block text-sm tabular-nums">{brl(c.valor)}</span>
+        ) : (
+          <ValorEditavel c={c} corrigir={corrigir} demo={demo} />
+        )}
         <span className="block text-xs text-[var(--color-muted)]">
           {paga && c.pagoEm
             ? `pago ${data(c.pagoEm.slice(0, 10))}`
@@ -189,6 +264,7 @@ export function ListaDeCobrancas({
   receber,
   estornar,
   avisar,
+  corrigir,
   demo = false,
 }: {
   cobrancas: Cobranca[];
@@ -196,6 +272,7 @@ export function ListaDeCobrancas({
   receber?: (form: FormData) => void | Promise<void>;
   estornar?: (form: FormData) => void | Promise<void>;
   avisar?: (form: FormData) => void | Promise<void>;
+  corrigir?: (form: FormData) => void | Promise<void>;
   demo?: boolean;
 }) {
   if (!cobrancas.length) {
@@ -264,6 +341,7 @@ export function ListaDeCobrancas({
                 receber={receber}
                 estornar={estornar}
                 avisar={avisar}
+                corrigir={corrigir}
                 demo={demo}
               />
             ))}
@@ -296,6 +374,7 @@ export function ListaDeCobrancas({
                 receber={receber}
                 estornar={estornar}
                 avisar={avisar}
+                corrigir={corrigir}
                 demo={demo}
               />
             ))}

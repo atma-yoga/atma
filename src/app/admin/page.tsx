@@ -50,7 +50,7 @@ export default async function AdminPage() {
       // mostrava R$ 0,00 mesmo com gente devendo.
       supabase
         .from("v_mensalidades")
-        .select("student_id, aluno, phone, turma, amount, due_date, reference_month, status")
+        .select("student_id, aluno, phone, turmas, amount, due_date, reference_month, status")
         .neq("status", "paid")
         .lt("due_date", hoje)
         .order("due_date"),
@@ -98,7 +98,7 @@ export default async function AdminPage() {
       alunoId: c.student_id as string,
       nome: c.aluno ?? "sem nome",
       telefone: c.phone,
-      turma: c.turma,
+      turma: c.turmas,
       valor: Number(c.amount ?? 0),
       vencimento: c.due_date as string,
       mesReferencia: c.reference_month ?? (c.due_date as string),

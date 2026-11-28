@@ -101,3 +101,36 @@ export async function marcarAvisado(form: FormData): Promise<void> {
 
   revalidatePath("/admin/financeiro");
 }
+
+/**
+ * Corrige o valor de uma cobrança.
+ *
+ * A mensalidade do aluno é a regra; esta é a exceção. O estúdio combina
+ * desconto por mês apertado, troca de frequência no meio do caminho, aula
+ * perdida por viagem — e isso precisa caber numa linha só, sem mexer no que
+ * a pessoa paga todo mês.
+ *
+ * Cobrança já paga não muda: o mês fechado fica como foi recebido. Quem se
+ * enganou estorna primeiro.
+ */
+export async function corrigirValor(form: FormData): Promise<void> {
+  if (!(await ehAdmin())) return;
+
+  const id = String(form.get("id") ?? "");
+  const bruto = String(form.get("valor") ?? "").trim();
+  if (!id || !bruto) return;
+
+  const valor = Number(bruto.replace(",", "."));
+  if (!Number.isFinite(valor) || valor < 0) return;
+
+  const supabase = await createClient();
+
+  await supabase
+    .from("payments")
+    .update({ amount: valor })
+    .eq("id", id)
+    .neq("status", "paid");
+
+  revalidatePath("/admin/financeiro");
+  revalidatePath("/admin");
+}

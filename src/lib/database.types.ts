@@ -103,7 +103,6 @@ export type Database = {
           enrolled_at: string;
           is_active: boolean;
           notes: string | null;
-          custom_price: number | null;
         };
         Insert: {
           id?: string;
@@ -112,7 +111,6 @@ export type Database = {
           enrolled_at?: string;
           is_active?: boolean;
           notes?: string | null;
-          custom_price?: number | null;
         };
         Update: {
           id?: string;
@@ -121,7 +119,6 @@ export type Database = {
           enrolled_at?: string;
           is_active?: boolean;
           notes?: string | null;
-          custom_price?: number | null;
         };
         Relationships: [
           {
@@ -268,7 +265,6 @@ export type Database = {
           notes: string | null;
           created_at: string;
           updated_at: string;
-          monthly_price: number;
           color: string | null;
         };
         Insert: {
@@ -284,7 +280,6 @@ export type Database = {
           notes?: string | null;
           created_at?: string;
           updated_at?: string;
-          monthly_price?: number;
           color?: string | null;
         };
         Update: {
@@ -300,7 +295,6 @@ export type Database = {
           notes?: string | null;
           created_at?: string;
           updated_at?: string;
-          monthly_price?: number;
           color?: string | null;
         };
         Relationships: [
@@ -573,6 +567,7 @@ export type Database = {
           is_active: boolean;
           created_at: string;
           updated_at: string;
+          monthly_price: number | null;
         };
         Insert: {
           profile_id: string;
@@ -584,6 +579,7 @@ export type Database = {
           is_active?: boolean;
           created_at?: string;
           updated_at?: string;
+          monthly_price?: number | null;
         };
         Update: {
           profile_id?: string;
@@ -595,6 +591,7 @@ export type Database = {
           is_active?: boolean;
           created_at?: string;
           updated_at?: string;
+          monthly_price?: number | null;
         };
         Relationships: [
           {
@@ -799,8 +796,8 @@ export type Database = {
           full_name: string | null;
           phone: string | null;
           cpf: string | null;
-          class_id: string | null;
-          turma: string | null;
+          mensalidade: number | null;
+          turmas: string | null;
           reference_month: string | null;
           proportion: number | null;
           amount: number | null;

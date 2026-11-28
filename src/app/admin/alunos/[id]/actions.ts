@@ -114,27 +114,30 @@ export async function salvarFicha(
 }
 
 /**
- * Define o valor que este aluno paga nesta turma.
+ * Define a mensalidade desta pessoa.
  *
- * Vazio devolve ao preço da turma. O valor combinado não altera cobranças já
- * emitidas: mexer no passado bagunçaria o financeiro fechado.
+ * O valor é dela, não da turma: ela pode estar em uma turma ou em três e
+ * paga isto uma vez por mês. Vazio significa "ainda não definido" — o aluno
+ * deixa de ser cobrado e aparece na lista de pendências do Financeiro.
+ *
+ * Não mexe em cobrança já emitida: o mês fechado fica como foi combinado na
+ * época, e o valor novo vale da próxima geração em diante.
  */
 export async function definirValor(form: FormData): Promise<void> {
   if (!(await ehAdmin())) return;
 
-  const matricula = String(form.get("matricula") ?? "");
   const aluno = String(form.get("aluno") ?? "");
   const bruto = String(form.get("valor") ?? "").trim();
-  if (!matricula) return;
+  if (!aluno) return;
 
   const valor = bruto === "" ? null : Number(bruto.replace(",", "."));
   if (valor !== null && (!Number.isFinite(valor) || valor < 0)) return;
 
   const admin = createAdminClient();
   await admin
-    .from("class_enrollments")
-    .update({ custom_price: valor })
-    .eq("id", matricula);
+    .from("students")
+    .update({ monthly_price: valor })
+    .eq("profile_id", aluno);
 
   revalidatePath(`/admin/alunos/${aluno}`);
 }

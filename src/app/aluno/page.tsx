@@ -133,7 +133,7 @@ export default async function AlunoPage() {
 
   const mensalidades: MinhaMensalidade[] = (cobrancas ?? []).map((c) => ({
     id: c.id ?? "",
-    turma: c.turma,
+    turma: c.turmas,
     mes: c.reference_month ?? hoje,
     valor: Number(c.amount ?? 0),
     vencimento: c.due_date ?? hoje,

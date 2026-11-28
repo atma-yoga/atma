@@ -306,7 +306,7 @@ function TelaDoFinanceiro() {
       <div className="mb-8">
         <h1 className="text-2xl font-light">Financeiro</h1>
         <p className="mt-1 text-sm text-[var(--color-muted)]">
-          Mensalidades das turmas, com vencimento no dia 5.
+          Uma mensalidade por aluno, com vencimento no dia 5.
         </p>
       </div>
 

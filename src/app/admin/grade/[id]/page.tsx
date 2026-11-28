@@ -57,7 +57,7 @@ export default async function TurmaPage({
 
     supabase
       .from("class_enrollments")
-      .select("id, enrolled_at, student_id, custom_price")
+      .select("id, enrolled_at, student_id")
       .eq("class_id", id)
       .eq("is_active", true),
 
@@ -70,7 +70,9 @@ export default async function TurmaPage({
 
     supabase
       .from("students")
-      .select("profile_id, profiles(full_name, social_name, email, document_id)")
+      .select(
+        "profile_id, monthly_price, profiles(full_name, social_name, email, document_id)",
+      )
       .eq("is_active", true),
   ]);
 
@@ -101,6 +103,9 @@ export default async function TurmaPage({
         ])
       : [{ data: [] }, { data: [] }, { data: [] }, { data: [] }];
 
+  const precoPor = new Map(
+    (alunos ?? []).map((a) => [a.profile_id, a.monthly_price]),
+  );
   const fichaPor = new Map((fichas ?? []).map((f) => [f.student_id, f]));
   const freqPor = new Map((frequencias ?? []).map((f) => [f.student_id, f]));
   const mesPor = new Map((mensal ?? []).map((m) => [m.student_id, m]));
@@ -246,10 +251,12 @@ export default async function TurmaPage({
                                   .filter(Boolean)
                                   .join(", ")
                               : null,
-                            mensalidade:
-                              m.custom_price !== null
-                                ? `${brl(Number(m.custom_price))} (combinado)`
-                                : `${brl(Number(turma.monthly_price))} (preço da turma)`,
+                            // A mensalidade é da pessoa, não da turma: a
+                            // mesma linha aparece igual em qualquer turma em
+                            // que ela esteja.
+                            mensalidade: precoPor.get(m.student_id)
+                              ? brl(Number(precoPor.get(m.student_id)))
+                              : "a definir",
                             emAberto: Number(f?.em_aberto ?? 0)
                               ? brl(Number(f?.em_aberto))
                               : null,
@@ -318,7 +325,6 @@ export default async function TurmaPage({
               professorId: turma.teacher_id,
               salaId: turma.room_id,
               capacidade: turma.capacity,
-              mensalidade: Number(turma.monthly_price),
               hora,
               duracao,
               dias,
