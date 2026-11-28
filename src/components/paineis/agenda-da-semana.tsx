@@ -13,6 +13,12 @@ const FUSO = "America/Sao_Paulo";
 /** Altura de um minuto, em pixels. Uma aula de 60 min fica com 69px. */
 const PX_POR_MINUTO = 1.15;
 
+/** Altura de uma faixa de horas sem aula, dobrada. */
+const ALTURA_DOBRADA = 30;
+
+/** A partir de quantas horas seguidas vazias vale a pena dobrar. */
+const HORAS_PARA_DOBRAR = 2;
+
 /**
  * Data de hoje no fuso do estúdio.
  *
@@ -99,6 +105,75 @@ function acomodar(doDia: EncontroNaGrade[]): Posicionado[] {
   return saida;
 }
 
+type Faixa = {
+  /** Primeira hora da faixa, e a primeira hora FORA dela. */
+  de: number;
+  ate: number;
+  dobrada: boolean;
+  topo: number;
+  altura: number;
+};
+
+/**
+ * Corta o dia em faixas, dobrando as horas mortas.
+ *
+ * O estúdio dá aula de manhã e à noite. Desenhado em escala fiel, o miolo da
+ * tarde virava um palmo de nada entre os dois blocos, e era preciso rolar a
+ * tela para ver que a semana tem noite. As horas sem aula nenhuma em dia
+ * nenhum — duas ou mais seguidas — viram um risco fino que diz quanto tempo
+ * foi dobrado.
+ *
+ * Dentro de cada faixa a escala continua exata: a aula das 8h30 segue meia
+ * hora abaixo da linha das 8h. O que se perde é só o vazio.
+ */
+function fatiar(
+  primeiraHora: number,
+  ultimaHora: number,
+  ocupadas: Set<number>,
+): Faixa[] {
+  const faixas: Faixa[] = [];
+  let hora = primeiraHora;
+
+  while (hora < ultimaHora) {
+    const temAula = ocupadas.has(hora);
+    let fim = hora;
+    while (fim < ultimaHora && ocupadas.has(fim) === temAula) fim++;
+
+    const horas = fim - hora;
+    const dobrada = !temAula && horas >= HORAS_PARA_DOBRAR;
+
+    faixas.push({
+      de: hora,
+      ate: fim,
+      dobrada,
+      topo: 0,
+      altura: dobrada ? ALTURA_DOBRADA : horas * 60 * PX_POR_MINUTO,
+    });
+
+    hora = fim;
+  }
+
+  let topo = 0;
+  for (const f of faixas) {
+    f.topo = topo;
+    topo += f.altura;
+  }
+
+  return faixas;
+}
+
+/** Onde um horário cai na tela, já contando as faixas dobradas. */
+function alturaDe(minuto: number, faixas: Faixa[]): number {
+  for (const f of faixas) {
+    if (minuto < f.ate * 60) {
+      if (f.dobrada) return f.topo;
+      return f.topo + (minuto - f.de * 60) * PX_POR_MINUTO;
+    }
+  }
+  const ultima = faixas[faixas.length - 1];
+  return ultima ? ultima.topo + ultima.altura : 0;
+}
+
 /**
  * A semana do estúdio, no relógio.
  *
@@ -144,12 +219,24 @@ export function AgendaDaSemana({
   const primeiraHora = inicios.length ? Math.floor(Math.min(...inicios) / 60) : 7;
   const ultimaHora = fins.length ? Math.ceil(Math.max(...fins) / 60) : 20;
 
-  const inicioEmMinutos = primeiraHora * 60;
-  const alturaTotal = (ultimaHora - primeiraHora) * 60 * PX_POR_MINUTO;
-  const horas = Array.from(
-    { length: ultimaHora - primeiraHora + 1 },
-    (_, i) => primeiraHora + i,
-  );
+  // Quais horas têm aula em algum dia da semana.
+  const ocupadas = new Set<number>();
+  for (const e of visiveis) {
+    const comeca = emMinutos(e.hora);
+    for (let h = Math.floor(comeca / 60); h < Math.ceil((comeca + e.duracao) / 60); h++) {
+      ocupadas.add(h);
+    }
+  }
+
+  const faixas = fatiar(primeiraHora, ultimaHora, ocupadas);
+  const alturaTotal = faixas.reduce((t, f) => t + f.altura, 0);
+
+  // As linhas de hora só existem onde a escala é fiel.
+  const horas = faixas
+    .filter((f) => !f.dobrada)
+    .flatMap((f) =>
+      Array.from({ length: f.ate - f.de }, (_, i) => f.de + i),
+    );
 
   const colunas = `3rem repeat(${dias.length}, minmax(0, 1fr))`;
 
@@ -216,17 +303,33 @@ export function AgendaDaSemana({
                 <div
                   key={h}
                   className="absolute inset-x-0 border-t border-[var(--color-border)]"
-                  style={{ top: (h - primeiraHora) * 60 * PX_POR_MINUTO }}
+                  style={{ top: alturaDe(h * 60, faixas) }}
                 />
               ))}
+
+              {/* O risco de onde o tempo foi dobrado. */}
+              {faixas
+                .filter((f) => f.dobrada)
+                .map((f) => (
+                  <div
+                    key={f.de}
+                    className="absolute inset-x-0 flex items-center justify-center border-y border-dashed border-[var(--color-border-strong)] bg-[var(--color-surface-sunken)]"
+                    style={{ top: f.topo, height: f.altura }}
+                  >
+                    <span className="text-[10px] uppercase tracking-[0.1em] text-[var(--color-subtle)]">
+                      sem aula · {String(f.de).padStart(2, "0")}h às{" "}
+                      {String(f.ate).padStart(2, "0")}h
+                    </span>
+                  </div>
+                ))}
             </div>
 
             <div className="relative">
-              {horas.slice(0, -1).map((h) => (
+              {horas.map((h) => (
                 <span
                   key={h}
                   className="absolute right-0 -translate-y-1/2 pr-2 text-right text-[11px] tabular-nums text-[var(--color-subtle)]"
-                  style={{ top: (h - primeiraHora) * 60 * PX_POR_MINUTO + 1 }}
+                  style={{ top: alturaDe(h * 60, faixas) + 1 }}
                 >
                   {String(h).padStart(2, "0")}h
                 </span>
@@ -247,8 +350,7 @@ export function AgendaDaSemana({
                   }`}
                 >
                   {doDia.map((e) => {
-                    const topo =
-                      (emMinutos(e.hora) - inicioEmMinutos) * PX_POR_MINUTO;
+                    const topo = alturaDe(emMinutos(e.hora), faixas);
                     const altura = e.duracao * PX_POR_MINUTO;
                     const largura = 100 / e.colunas;
                     const lotada = e.matriculados >= e.capacidade;
