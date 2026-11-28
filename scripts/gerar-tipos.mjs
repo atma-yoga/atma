@@ -185,6 +185,7 @@ const enums = Object.fromEntries(
 // Funções que a aplicação chama e que não são gatilhos nem internas.
 const CHAMAVEIS = new Set([
   "abrir_chamada",
+  "ajustar_proporcao",
   "alunos_para_reposicao",
   "contexto_de_reposicao",
   "aulas_para_repor",

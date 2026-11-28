@@ -568,6 +568,7 @@ export type Database = {
           created_at: string;
           updated_at: string;
           monthly_price: number | null;
+          due_day: number | null;
         };
         Insert: {
           profile_id: string;
@@ -580,6 +581,7 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
           monthly_price?: number | null;
+          due_day?: number | null;
         };
         Update: {
           profile_id?: string;
@@ -592,6 +594,7 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
           monthly_price?: number | null;
+          due_day?: number | null;
         };
         Relationships: [
           {
@@ -917,6 +920,10 @@ export type Database = {
         Args: { turma: string; dia: string };
         Returns: string;
       };
+      ajustar_proporcao: {
+        Args: { cobranca: string; fracao: number };
+        Returns: undefined;
+      };
       alunos_para_reposicao: {
         Args: { aula: string; busca: string };
         Returns: { student_id: string | null; nome: string | null; turmas: string | null }[];
@@ -990,7 +997,7 @@ export type Database = {
         Returns: boolean;
       };
       vencimento_da_mensalidade: {
-        Args: { mes: string; entrada: string };
+        Args: { mes: string; entrada: string; dia?: number };
         Returns: string;
       };
     };

@@ -120,6 +120,9 @@ export async function salvarFicha(
  * paga isto uma vez por mês. Vazio significa "ainda não definido" — o aluno
  * deixa de ser cobrado e aparece na lista de pendências do Financeiro.
  *
+ * Junto vem o dia do vencimento combinado com ela — dia 5 é a regra da casa,
+ * mas aluno pede outro dia, e o estúdio prefere combinar a brigar.
+ *
  * Não mexe em cobrança já emitida: o mês fechado fica como foi combinado na
  * época, e o valor novo vale da próxima geração em diante.
  */
@@ -133,10 +136,16 @@ export async function definirValor(form: FormData): Promise<void> {
   const valor = bruto === "" ? null : Number(bruto.replace(",", "."));
   if (valor !== null && (!Number.isFinite(valor) || valor < 0)) return;
 
+  // Dia do vencimento combinado. Vazio volta à regra da casa, o dia 5. Vai
+  // até 28 porque fevereiro existe.
+  const diaBruto = String(form.get("dia") ?? "").trim();
+  const dia = diaBruto === "" ? null : Number(diaBruto);
+  if (dia !== null && (!Number.isInteger(dia) || dia < 1 || dia > 28)) return;
+
   const admin = createAdminClient();
   await admin
     .from("students")
-    .update({ monthly_price: valor })
+    .update({ monthly_price: valor, due_day: dia })
     .eq("profile_id", aluno);
 
   revalidatePath(`/admin/alunos/${aluno}`);

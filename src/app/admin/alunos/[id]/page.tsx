@@ -47,7 +47,7 @@ export default async function FichaPage({
   // A mensalidade mora na ficha do aluno, não na matrícula.
   const { data: dadosDoAluno } = await supabase
     .from("students")
-    .select("monthly_price")
+    .select("monthly_price, due_day")
     .eq("profile_id", id)
     .maybeSingle();
 
@@ -192,6 +192,21 @@ export default async function FichaPage({
                   </span>
                 </label>
 
+                <label className="flex flex-col gap-1">
+                  <span className="text-xs uppercase tracking-[0.1em] text-[var(--color-muted)]">
+                    Vence todo dia
+                  </span>
+                  <input
+                    name="dia"
+                    type="number"
+                    min={1}
+                    max={28}
+                    defaultValue={dadosDoAluno?.due_day ?? ""}
+                    placeholder="5"
+                    className="h-9 w-20 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-2 text-sm tabular-nums"
+                  />
+                </label>
+
                 <button
                   type="submit"
                   className="h-9 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] px-4 text-xs transition hover:bg-[var(--color-surface-sunken)]"
@@ -202,7 +217,9 @@ export default async function FichaPage({
                 <span className="text-xs text-[var(--color-muted)]">
                   {mensalidade === null
                     ? "ainda não definido — este aluno não está sendo cobrado"
-                    : "cobrado uma vez por mês, com vencimento no dia 5"}
+                    : `cobrado uma vez por mês, vencendo no dia ${
+                        dadosDoAluno?.due_day ?? 5
+                      }`}
                 </span>
               </form>
             </Cartao>

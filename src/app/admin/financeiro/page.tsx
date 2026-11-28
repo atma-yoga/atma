@@ -8,10 +8,12 @@ import { Botao, Numero } from "@/components/ui";
 import { getSessao } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import {
+  ajustarProporcao,
   corrigirValor,
   estornar,
   gerarMensalidades,
   marcarAvisado,
+  mudarVencimento,
   receber,
 } from "./actions";
 
@@ -169,6 +171,8 @@ export default async function FinanceiroPage({
         estornar={estornar}
         avisar={marcarAvisado}
         corrigir={corrigirValor}
+        proporcao={ajustarProporcao}
+        vencimento={mudarVencimento}
       />
     </Shell>
   );

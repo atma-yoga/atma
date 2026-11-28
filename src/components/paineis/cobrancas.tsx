@@ -20,33 +20,45 @@ const data = (iso: string) =>
     month: "2-digit",
   });
 
+const FRACOES = [
+  { valor: 1, rotulo: "mês inteiro" },
+  { valor: 0.75, rotulo: "¾" },
+  { valor: 0.5, rotulo: "½" },
+  { valor: 0.25, rotulo: "¼" },
+];
+
 /**
- * O valor da cobrança, que a administração pode corrigir.
+ * Os ajustes de UMA mensalidade: quanto, que fração do mês, quando vence.
  *
- * A mensalidade do aluno é a regra; aqui mora a exceção do mês — desconto
- * combinado, troca de frequência no meio do caminho, aula perdida por
- * viagem. Mexer aqui não altera o que a pessoa paga todo mês.
+ * Tudo aqui vale só para aquele mês. A mensalidade da ficha e o dia de
+ * vencimento combinado com a pessoa continuam onde estão — é o que permite
+ * dar férias em janeiro, ou esticar um vencimento uma vez, sem rebaixar o
+ * que ela paga o ano todo.
  *
  * Só em cobrança aberta: o mês já recebido fica como foi.
  */
-function ValorEditavel({
+function AjustesDaCobranca({
   c,
   corrigir,
+  proporcao,
+  vencimento,
   demo,
 }: {
   c: Cobranca;
   corrigir?: (form: FormData) => void | Promise<void>;
+  proporcao?: (form: FormData) => void | Promise<void>;
+  vencimento?: (form: FormData) => void | Promise<void>;
   demo?: boolean;
 }) {
-  const [editando, setEditando] = useState(false);
+  const [aberto, setAberto] = useState(false);
 
-  if (!editando) {
+  if (!aberto) {
     return (
       <button
         type="button"
-        onClick={() => setEditando(true)}
+        onClick={() => setAberto(true)}
         disabled={demo || !corrigir}
-        title="corrigir o valor desta cobrança"
+        title="ajustar esta mensalidade"
         className="block text-sm tabular-nums underline decoration-dotted underline-offset-4 disabled:no-underline"
       >
         {brl(c.valor)}
@@ -55,36 +67,96 @@ function ValorEditavel({
   }
 
   return (
-    <form
-      action={demo ? undefined : corrigir}
-      onSubmit={() => setEditando(false)}
-      className="flex items-center gap-1"
-    >
-      <input type="hidden" name="id" value={c.id} />
-      <span className="text-xs text-[var(--color-muted)]">R$</span>
-      <input
-        name="valor"
-        type="number"
-        step="0.01"
-        min={0}
-        defaultValue={c.valor}
-        autoFocus
-        className="h-8 w-24 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-2 text-sm tabular-nums"
-      />
-      <button
-        type="submit"
-        className="h-8 rounded-[var(--radius-md)] bg-[var(--color-marrom)] px-2 text-xs text-[var(--color-on-marrom)]"
-      >
-        ok
-      </button>
-      <button
-        type="button"
-        onClick={() => setEditando(false)}
-        className="px-1 text-xs text-[var(--color-muted)] underline underline-offset-4"
-      >
-        cancelar
-      </button>
-    </form>
+    <span className="flex w-full flex-col gap-3 border-t border-[var(--color-border)] pt-3">
+      <span className="flex flex-wrap items-center gap-2">
+        <span className="w-24 text-xs text-[var(--color-muted)]">Valor</span>
+        <form
+          action={demo ? undefined : corrigir}
+          className="flex items-center gap-1"
+        >
+          <input type="hidden" name="id" value={c.id} />
+          <span className="text-xs text-[var(--color-muted)]">R$</span>
+          <input
+            name="valor"
+            type="number"
+            step="0.01"
+            min={0}
+            defaultValue={c.valor}
+            className="h-8 w-24 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-2 text-sm tabular-nums"
+          />
+          <button
+            type="submit"
+            className="h-8 rounded-[var(--radius-md)] bg-[var(--color-marrom)] px-2 text-xs text-[var(--color-on-marrom)]"
+          >
+            ok
+          </button>
+        </form>
+      </span>
+
+      <span className="flex flex-wrap items-center gap-2">
+        <span className="w-24 text-xs text-[var(--color-muted)]">
+          Fração do mês
+        </span>
+        {FRACOES.map((f) => {
+          const atual =
+            (c.proporcao ?? 1) === f.valor ||
+            (f.valor === 1 && c.proporcao === null);
+
+          return (
+            <form key={f.valor} action={demo ? undefined : proporcao}>
+              <input type="hidden" name="id" value={c.id} />
+              <input type="hidden" name="fracao" value={f.valor} />
+              <button
+                type="submit"
+                aria-pressed={atual}
+                className={`h-8 rounded-[var(--radius-md)] px-3 text-xs transition ${
+                  atual
+                    ? "bg-[var(--color-palha)] font-medium text-[var(--color-on-palha)]"
+                    : "border border-[var(--color-border-strong)] text-[var(--color-muted)]"
+                }`}
+              >
+                {f.rotulo}
+              </button>
+            </form>
+          );
+        })}
+      </span>
+
+      <span className="flex flex-wrap items-center gap-2">
+        <span className="w-24 text-xs text-[var(--color-muted)]">Vence em</span>
+        <form
+          action={demo ? undefined : vencimento}
+          className="flex items-center gap-1"
+        >
+          <input type="hidden" name="id" value={c.id} />
+          <input
+            name="vencimento"
+            type="date"
+            defaultValue={c.vencimento}
+            className="h-8 rounded-[var(--radius-md)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] px-2 text-sm"
+          />
+          <button
+            type="submit"
+            className="h-8 rounded-[var(--radius-md)] bg-[var(--color-marrom)] px-2 text-xs text-[var(--color-on-marrom)]"
+          >
+            ok
+          </button>
+        </form>
+      </span>
+
+      <span className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={() => setAberto(false)}
+          className="text-xs text-[var(--color-muted)] underline underline-offset-4"
+        >
+          fechar
+        </button>
+        <span className="text-xs text-[var(--color-subtle)]">
+          Vale só para este mês — a ficha do aluno não muda.
+        </span>
+      </span>
+    </span>
   );
 }
 
@@ -95,6 +167,8 @@ function Linha({
   estornar,
   avisar,
   corrigir,
+  proporcao,
+  vencimento,
   demo,
 }: {
   c: Cobranca;
@@ -103,6 +177,8 @@ function Linha({
   estornar?: (form: FormData) => void | Promise<void>;
   avisar?: (form: FormData) => void | Promise<void>;
   corrigir?: (form: FormData) => void | Promise<void>;
+  proporcao?: (form: FormData) => void | Promise<void>;
+  vencimento?: (form: FormData) => void | Promise<void>;
   demo?: boolean;
 }) {
   const vencida = estaVencida(c, hoje);
@@ -146,7 +222,13 @@ function Linha({
         {paga ? (
           <span className="block text-sm tabular-nums">{brl(c.valor)}</span>
         ) : (
-          <ValorEditavel c={c} corrigir={corrigir} demo={demo} />
+          <AjustesDaCobranca
+            c={c}
+            corrigir={corrigir}
+            proporcao={proporcao}
+            vencimento={vencimento}
+            demo={demo}
+          />
         )}
         <span className="block text-xs text-[var(--color-muted)]">
           {paga && c.pagoEm
@@ -265,6 +347,8 @@ export function ListaDeCobrancas({
   estornar,
   avisar,
   corrigir,
+  proporcao,
+  vencimento,
   demo = false,
 }: {
   cobrancas: Cobranca[];
@@ -273,6 +357,8 @@ export function ListaDeCobrancas({
   estornar?: (form: FormData) => void | Promise<void>;
   avisar?: (form: FormData) => void | Promise<void>;
   corrigir?: (form: FormData) => void | Promise<void>;
+  proporcao?: (form: FormData) => void | Promise<void>;
+  vencimento?: (form: FormData) => void | Promise<void>;
   demo?: boolean;
 }) {
   if (!cobrancas.length) {
@@ -342,6 +428,8 @@ export function ListaDeCobrancas({
                 estornar={estornar}
                 avisar={avisar}
                 corrigir={corrigir}
+                proporcao={proporcao}
+                vencimento={vencimento}
                 demo={demo}
               />
             ))}
@@ -375,6 +463,8 @@ export function ListaDeCobrancas({
                 estornar={estornar}
                 avisar={avisar}
                 corrigir={corrigir}
+                proporcao={proporcao}
+                vencimento={vencimento}
                 demo={demo}
               />
             ))}

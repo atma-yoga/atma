@@ -134,3 +134,49 @@ export async function corrigirValor(form: FormData): Promise<void> {
   revalidatePath("/admin/financeiro");
   revalidatePath("/admin");
 }
+
+/**
+ * Deixa uma mensalidade valer uma fração do mês.
+ *
+ * Mês de entrada, mês de férias, viagem, troca de frequência no meio do
+ * caminho — tudo isso é "este mês vale menos", e não "esta pessoa passou a
+ * pagar menos". O recálculo sai da mensalidade da ficha, que não é tocada.
+ */
+export async function ajustarProporcao(form: FormData): Promise<void> {
+  if (!(await ehAdmin())) return;
+
+  const cobranca = String(form.get("id") ?? "");
+  const fracao = Number(form.get("fracao") ?? "");
+  if (!cobranca || !Number.isFinite(fracao)) return;
+
+  const supabase = await createClient();
+  await supabase.rpc("ajustar_proporcao", { cobranca, fracao });
+
+  revalidatePath("/admin/financeiro");
+  revalidatePath("/admin");
+}
+
+/**
+ * Muda o vencimento de uma cobrança.
+ *
+ * O dia combinado com o aluno fica na ficha dele e vale para as próximas;
+ * isto aqui é o caso de uma vez só — o mês em que a pessoa pediu mais uma
+ * semana.
+ */
+export async function mudarVencimento(form: FormData): Promise<void> {
+  if (!(await ehAdmin())) return;
+
+  const id = String(form.get("id") ?? "");
+  const data = String(form.get("vencimento") ?? "").trim();
+  if (!id || !/^\d{4}-\d{2}-\d{2}$/.test(data)) return;
+
+  const supabase = await createClient();
+  await supabase
+    .from("payments")
+    .update({ due_date: data })
+    .eq("id", id)
+    .neq("status", "paid");
+
+  revalidatePath("/admin/financeiro");
+  revalidatePath("/admin");
+}
