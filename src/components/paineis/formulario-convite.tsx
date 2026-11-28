@@ -274,7 +274,7 @@ export function FormularioConvite({
             <span className="mt-1 block text-xs text-[var(--color-muted)]">
               Sem fim comercial fora da divulgação do próprio estúdio. Você
               pode retirar esta autorização quando quiser, falando com a
-              recepção.
+              professora.
             </span>
           </span>
         </label>

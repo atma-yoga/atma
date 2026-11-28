@@ -37,19 +37,25 @@ export function Caixas({
     });
   }
 
+  // Colunas de verdade, não grade.
+  //
+  // A grade preenche linha a linha — primeiro item à esquerda, segundo à
+  // direita, terceiro de volta à esquerda — e isso espalha itens irmãos
+  // pelos dois lados. Com `columns` a lista desce até o pé da coluna da
+  // esquerda antes de começar a da direita, então "dor ou lesão nos
+  // joelhos, ombros, punhos, quadris e tornozelos" fica junto, na ordem em
+  // que o estúdio pensa nelas.
   const grade =
-    colunas === 3
-      ? "sm:grid-cols-3"
-      : colunas === 2
-        ? "sm:grid-cols-2"
-        : "grid-cols-1";
+    colunas === 3 ? "sm:columns-3" : colunas === 2 ? "sm:columns-2" : "";
 
   return (
-    <div className={`grid gap-x-4 gap-y-2 ${grade}`}>
+    <div className={`gap-x-4 ${grade}`}>
       {opcoes.map((o) => (
         <label
           key={o.valor}
-          className="flex cursor-pointer items-start gap-2 text-sm"
+          // `break-inside-avoid` impede a coluna de partir uma opção no meio,
+          // deixando o rótulo num lado e a nota no outro.
+          className="flex cursor-pointer break-inside-avoid items-start gap-2 pb-2 text-sm"
         >
           <input
             type="checkbox"
